@@ -8,15 +8,15 @@ From [ihavenoram.com](https://ihavenoram.com): field notes for ADHD techs runnin
 
 ## Download
 
-Grab the latest zip from **[Releases](../../releases/latest)**. The SHA-256 checksum is in the release notes and in the `.sha256` file beside the zip:
+Grab **`drivemaps.zip`** from **[Releases](../../releases/latest)**. It holds one folder, `drivemaps\`, with only what runs: the scripts and a `.cmd` launcher for each. Copy that folder to the PC or server (for example `C:\temp\drivemaps`); this README and the docs stay here on GitHub. The SHA-256 checksum is in the release notes and in the `.sha256` file beside the zip:
 
 ```powershell
-Get-FileHash .\Mapped-Drive-Toolkit.zip -Algorithm SHA256
+Get-FileHash .\drivemaps.zip -Algorithm SHA256
 ```
 
 ## Run it
 
-Unzip to `C:\temp` (giving `C:\temp\Mapped-Drive-Toolkit\`) and double-click **`Launch-MapDrives-Gui.cmd`**. Keep the files together. The banner shows the context (SYSTEM in Backstage, or the user), the signed-in user and the toolkit version.
+Unzip to `C:\temp` (giving `C:\temp\drivemaps\`) and double-click **`Launch-MapDrives-Gui.cmd`**. Keep the files together. The banner shows the context (SYSTEM in Backstage, or the user), the signed-in user and the toolkit version.
 
 ## Why "in the user's session" matters
 

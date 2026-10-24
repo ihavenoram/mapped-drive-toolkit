@@ -1,3 +1,5 @@
+# Mapped Drive Toolkit 3.0.2 - https://ihavenoram.com - https://github.com/ihavenoram/mapped-drive-toolkit
+# MIT licence, (c) 2026 ihavenoram.com. If you publish something built on this, please credit ihavenoram.com.
 <#
 =========================================================
 Script Name: MapDrives-Gui
