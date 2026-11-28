@@ -1,4 +1,4 @@
-# Mapped Drive Toolkit 3.0.2 - https://ihavenoram.com - https://github.com/ihavenoram/mapped-drive-toolkit
+# Mapped Drive Toolkit 3.0.3 - https://ihavenoram.com - https://github.com/ihavenoram/mapped-drive-toolkit
 # MIT licence, (c) 2026 ihavenoram.com. If you publish something built on this, please credit ihavenoram.com.
 <#
 =========================================================
@@ -1245,7 +1245,7 @@ function Test-DnsHealth {
         $findings.Add("[WARN] No IPv4 DNS servers configured on any active adapter.")
     }
 
-    # DNS suffix search list: a retired-domain suffix (e.g. CONTOSO.local) left here
+    # DNS suffix search list: a retired-domain suffix (e.g. FABRIKAM.local) left here
     # suffixes bare names and can resolve them to stale records under the old domain.
     $suffixes = @()
     try { $g = Get-DnsClientGlobalSetting -ErrorAction Stop; if ($g.SuffixSearchList) { $suffixes += @($g.SuffixSearchList) } } catch {}
@@ -1889,7 +1889,7 @@ function Get-DriveOriginGpo {
 # Windows multiplexes EVERY connection to a server over ONE authenticated SMB
 # session. A saved Credential Manager entry for that server therefore decides the
 # identity for ALL its drives - so a cred stored under a different account (the
-# field case: vault said CONTOSO.local\jsmith, user was bjones) makes
+# field case: vault said FABRIKAM.local\jsmith, user was bjones) makes
 # some shares work and others "Access is Denied" purely on that account's ACLs.
 # Corollary traps: a partial teardown leaves the old identity alive, and
 # `net use /user:` fixes the session but does NOT survive a reboot without cmdkey.
@@ -1944,7 +1944,7 @@ function Get-CredentialAudit {
             $mismatch = ($leaf -and ($leaf -ne $me))
             $bare = ($e.CredUser -and ($e.CredUser -notmatch '\\') -and ($e.CredUser -notmatch '@'))
             # A DOMAIN account that is not the logged-on user is the dangerous case
-            # (field case: vault said CONTOSO.local\jsmith while logged on as bjones).
+            # (field case: vault said FABRIKAM.local\jsmith while logged on as bjones).
             # On a workgroup PC a different account (NAS 'admin') is the NORMAL shared-account
             # model this toolkit itself uses - do not cry wolf.
             $domainCred = ($prefix -and $domShort -and (($prefix -ieq $domShort) -or ($prefix -ieq $machDomain)))

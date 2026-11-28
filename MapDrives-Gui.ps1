@@ -1,4 +1,4 @@
-# Mapped Drive Toolkit 3.0.2 - https://ihavenoram.com - https://github.com/ihavenoram/mapped-drive-toolkit
+# Mapped Drive Toolkit 3.0.3 - https://ihavenoram.com - https://github.com/ihavenoram/mapped-drive-toolkit
 # MIT licence, (c) 2026 ihavenoram.com. If you publish something built on this, please credit ihavenoram.com.
 <#
 =========================================================
@@ -65,6 +65,9 @@ $script:IsSystem        = (([Security.Principal.WindowsIdentity]::GetCurrent()).
 $script:IsAdmin         = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 $script:InteractiveUser = $null
 try { $script:InteractiveUser = Get-InteractiveUser } catch {}
+# ScreenConnect Backstage: SYSTEM on its own interactive desktop. Decides the window
+# size and the PowerShell hint. IHNR_BACKSTAGE=1 forces it on, for test renders only.
+$script:IsBackstage = ($env:IHNR_BACKSTAGE -eq '1') -or ($script:IsSystem -and [Environment]::UserInteractive)
 $script:Site       = "$env:COMPUTERNAME"
 $script:TokenBoxes = @{}      # token name -> TextBox
 $script:LastDoctor = @()      # last Get-DriveDoctorReport rows
@@ -235,7 +238,9 @@ $yGui=$y2+40
 New-Label $P 'Launch GUI (Backstage):' 8 ($yGui+4) | Out-Null
 $txtGui=New-Object System.Windows.Forms.TextBox
 $txtGui.ReadOnly=$true; $txtGui.Font=New-Object System.Drawing.Font('Consolas',9)
-$txtGui.Text='powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "C:\temp\mapdrives\MapDrives-Gui.ps1"'
+# The folder Build-ToolkitDeployment stages to. Via the launcher, which starts the GUI
+# detached, so the Backstage prompt it is pasted into stays usable.
+$txtGui.Text='"C:\temp\mapdrives\Launch-MapDrives-Gui.cmd"'
 $txtGui.Location=New-Object System.Drawing.Point(160,$yGui); $txtGui.Size=New-Object System.Drawing.Size(712,22)
 $P.Controls.Add($txtGui)
 $btnGuiCopy = New-Button $P 'Copy' 878 ($yGui-2) 90
@@ -324,7 +329,14 @@ $script:LogUnseen = 0
 $status=New-Object System.Windows.Forms.StatusStrip
 $lblStatus=New-Object System.Windows.Forms.ToolStripStatusLabel
 $lblStatus.Text='Collect from PC, Load or paste a profile on the Drives tab - or open Doctor & Diagnostics.'
+$lblStatus.Spring=$true; $lblStatus.TextAlign='MiddleLeft'
 [void]$status.Items.Add($lblStatus)
+# Backstage's taskbar files this window under the PowerShell button (the GUI is hosted
+# by powershell.exe), so say how to still get a PowerShell window. Backstage only.
+$lblPsHint=New-Object System.Windows.Forms.ToolStripStatusLabel
+$lblPsHint.Text='For PowerShell: right-click the taskbar icon and choose "Launch Another Instance"'
+$lblPsHint.Visible=[bool]$script:IsBackstage
+[void]$status.Items.Add($lblPsHint)
 $form.Controls.Add($status)
 function Set-Status([string]$m){ $lblStatus.Text=$m }
 
@@ -1247,7 +1259,21 @@ function Invoke-AnchorsOnce($Root){
     $k=[string]$Root.GetHashCode()
     if(-not $script:AnchoredRoots.ContainsKey($k)){ $script:AnchoredRoots[$k]=$true; Apply-Anchors $Root }
 }
-$form.Add_Shown({ Invoke-AnchorsOnce $tabs.SelectedTab; Update-LogBar })
+$form.Add_Shown({
+    Invoke-AnchorsOnce $tabs.SelectedTab
+    if($script:IsBackstage){
+        # Backstage's desktop is the technician's whole view, so use all of it. Every
+        # tab's anchors are recorded at the normal size FIRST: an anchor keeps the
+        # distance it finds, so anchoring after the maximise would leave the controls
+        # scattered when the window is restored down.
+        $keep=$tabs.SelectedTab; $unseen=$script:LogUnseen; $logTitle=$tabLog.Text
+        foreach($pg in @($tabs.TabPages)){ $tabs.SelectedTab=$pg; Invoke-AnchorsOnce $pg }
+        $tabs.SelectedTab=$keep
+        $script:LogUnseen=$unseen; $tabLog.Text=$logTitle   # passing through the log tab is not reading it
+        $form.WindowState='Maximized'
+    }
+    Update-LogBar
+})
 $tabs.Add_SelectedIndexChanged({
     Invoke-AnchorsOnce $tabs.SelectedTab
     if([object]::ReferenceEquals($tabs.SelectedTab,$tabLog)){ $script:LogUnseen=0; $tabLog.Text='Session log'; Update-LogBar }
